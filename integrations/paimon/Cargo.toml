@@ -1,0 +1,55 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+[package]
+name = "ballista-paimon"
+description = "Apache Paimon support for Ballista on DataFusion 56"
+license = "Apache-2.0"
+version = "56.0.0"
+homepage = "https://datafusion.apache.org/ballista/"
+repository = "https://github.com/apache/datafusion-ballista"
+authors = ["Apache DataFusion <dev@datafusion.apache.org>"]
+keywords = ["paimon", "ballista", "datafusion", "distributed"]
+categories = ["database"]
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+# Keep this integration outside Ballista's workspace. Paimon's upstream
+# DataFusion adapter currently targets DataFusion 55.2, while this crate
+# deliberately targets the DataFusion 56 API used by this repository.
+[workspace]
+
+[dependencies]
+arrow-schema = { version = "59.2", features = ["serde"] }
+async-trait = "0.1"
+datafusion = "56"
+futures = "0.3"
+paimon = { git = "https://github.com/apache/paimon-rust", rev = "7a31e79bbf0a570ba44fbca76e03b7467afd79b6", version = "0.7.0" }
+serde = { version = "1.0", features = ["derive", "rc"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread"] }
+
+# Enabled when scheduler/executor extension codecs are implemented.
+ballista-core = { path = "../../ballista/core", version = "56.0.0", optional = true }
+ballista-executor = { path = "../../ballista/executor", version = "56.0.0", default-features = false, optional = true }
+ballista-scheduler = { path = "../../ballista/scheduler", version = "56.0.0", default-features = false, optional = true }
+
+[features]
+default = []
+executor = ["dep:ballista-executor"]
+scheduler = ["dep:ballista-scheduler"]
